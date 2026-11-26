@@ -6,7 +6,7 @@ const EXPERIENCES = [
   {
     role: "Full Stack Engineer",
     company: "Webyalaya",
-    period: "Jun 2026 – Present",
+    period: "Jun 2026 – Dec 2026",
     points: [
       "Developing and maintaining full-stack features for a peer-to-peer learning platform using modern web technologies.",
       "Building responsive user interfaces and integrating backend APIs to deliver scalable and seamless user experiences.",
