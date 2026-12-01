@@ -106,7 +106,14 @@ function formatDate(dateStr: string) {
 
 export default function Certificates() {
   const ref = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [certificates, setCertificates] = useState<Certificate[]>(CERTIFICATES.slice(0, 5));
+
+  const scrollRow = (direction: "left" | "right") => {
+    if (!scrollRef.current) return;
+    const offset = direction === "left" ? -420 : 420;
+    scrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -167,42 +174,80 @@ export default function Certificates() {
     >
       <div className="max-w-[1200px] mx-auto">
         {/* Header */}
-        <div className="mb-[var(--sp-3xl)]">
-          <span
-            className="text-[var(--mute)] block mb-[var(--sp-sm)]"
-            style={{
-              fontFamily: "var(--font-dm-mono), ui-monospace, monospace",
-              fontSize: "13px",
-              lineHeight: "18px",
-            }}
-          >
-            09
-          </span>
-          <h2
-            className="text-[var(--ink)]"
-            style={{
-              fontSize: "32px",
-              fontWeight: 500,
-              lineHeight: "40px",
-              letterSpacing: "-0.8px",
-            }}
-          >
-            Certificates & Badges
-          </h2>
-          <p
-            className="text-[var(--body)] mt-[var(--sp-sm)]"
-            style={{ fontSize: "16px", lineHeight: "24px" }}
-          >
-            Verified technical credentials and certifications.
-          </p>
+        <div className="mb-[var(--sp-3xl)] flex items-end justify-between gap-4">
+          <div>
+            <span
+              className="text-[var(--mute)] block mb-[var(--sp-sm)]"
+              style={{
+                fontFamily: "var(--font-dm-mono), ui-monospace, monospace",
+                fontSize: "13px",
+                lineHeight: "18px",
+              }}
+            >
+              09
+            </span>
+            <h2
+              className="text-[var(--ink)]"
+              style={{
+                fontSize: "32px",
+                fontWeight: 500,
+                lineHeight: "40px",
+                letterSpacing: "-0.8px",
+              }}
+            >
+              Certificates & Badges
+            </h2>
+            <p
+              className="text-[var(--body)] mt-[var(--sp-sm)]"
+              style={{ fontSize: "16px", lineHeight: "24px" }}
+            >
+              Verified technical credentials and certifications.
+            </p>
+          </div>
+
+          {certificates.length > 0 && (
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollRow("left")}
+                aria-label="Scroll certificates left"
+                className="w-9 h-9 flex items-center justify-center border border-[var(--hairline)] text-[var(--mute)] hover:text-[var(--ink)] hover:border-[var(--mute)] transition-colors cursor-pointer"
+                style={{
+                  background: "var(--canvas-soft)",
+                  borderRadius: "var(--r-sm)",
+                }}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollRow("right")}
+                aria-label="Scroll certificates right"
+                className="w-9 h-9 flex items-center justify-center border border-[var(--hairline)] text-[var(--mute)] hover:text-[var(--ink)] hover:border-[var(--mute)] transition-colors cursor-pointer"
+                style={{
+                  background: "var(--canvas-soft)",
+                  borderRadius: "var(--r-sm)",
+                }}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Grid layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--sp-lg)]">
+        {/* Horizontal scroll row */}
+        <div
+          ref={scrollRef}
+          className="flex gap-[var(--sp-lg)] overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+        >
           {certificates.map((cert, i) => (
             <div
               key={cert.name}
-              className="border border-[var(--hairline)] card-hover flex flex-col sm:flex-row gap-[var(--sp-lg)]"
+              className="border border-[var(--hairline)] card-hover flex flex-col sm:flex-row gap-[var(--sp-lg)] shrink-0 w-[300px] sm:w-[400px] md:w-[440px] snap-start"
               style={{
                 background: "var(--canvas-soft)",
                 borderRadius: "var(--r-md)",
