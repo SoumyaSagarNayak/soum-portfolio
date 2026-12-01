@@ -1,108 +1,11 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 
-const CODE_LINES = [
-  { text: "const developer = {", color: "var(--ink)" },
-  { text: '  name: "Soumya Sagar Nayak",', color: "var(--body-strong)" },
-  { text: '  role: "Full-Stack Developer",', color: "var(--body-strong)" },
-  { text: "  skills: [", color: "var(--ink)" },
-  {
-    text: '    "React", "Node.js", "TypeScript"',
-    color: "var(--body)",
-  },
-  { text: "  ],", color: "var(--ink)" },
-  { text: '  passion: "Building for the web"', color: "var(--body-strong)" },
-  { text: "};", color: "var(--ink)" },
-];
+const BLOG_URL = "https://soum-blog.vercel.app/";
 
 export default function Hero() {
-  const [visibleLines, setVisibleLines] = useState(0);
-  const [history, setHistory] = useState<{ type: "input" | "output" | "error"; text: string }[]>([]);
-  const [inputValue, setInputValue] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // Expose developer object globally so user can interact with it
-    (window as any).developer = {
-      name: "Soumya Sagar Nayak",
-      role: "Full-Stack Developer",
-      skills: ["React", "Node.js", "TypeScript"],
-      passion: "Building for the web"
-    };
-  }, []);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      if (!inputValue.trim()) return;
-
-      const newHistory = [...history, { type: "input" as const, text: inputValue }];
-
-      // Simple transform to make let/const/var assignments global so they persist
-      let codeToEval = inputValue;
-      if (/^\s*(let|const|var)\s+([a-zA-Z_$][0-9a-zA-Z_$]*)\s*=/.test(codeToEval)) {
-        codeToEval = codeToEval.replace(/^\s*(let|const|var)\s+([a-zA-Z_$][0-9a-zA-Z_$]*)/, "window.$2");
-      }
-
-      const originalLog = console.log;
-      const logs: string[] = [];
-      console.log = (...args) => {
-        logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(" "));
-        originalLog(...args); // Keep logging to the real console too
-      };
-
-      try {
-        // eslint-disable-next-line no-eval
-        const result = (0, eval)(codeToEval);
-
-        if (logs.length > 0) {
-          newHistory.push({ type: "output" as const, text: logs.join("\n") });
-        }
-
-        let outputText = "";
-        if (result === undefined) {
-          outputText = "undefined";
-        } else if (typeof result === "object") {
-          outputText = JSON.stringify(result, null, 2);
-        } else {
-          outputText = String(result);
-        }
-
-        newHistory.push({ type: "output" as const, text: outputText });
-      } catch (err: any) {
-        newHistory.push({ type: "error" as const, text: err.toString() });
-      } finally {
-        console.log = originalLog;
-      }
-
-      setHistory(newHistory);
-      setInputValue("");
-
-      setTimeout(() => {
-        if (containerRef.current) {
-          containerRef.current.scrollTop = containerRef.current.scrollHeight;
-        }
-      }, 50);
-    }
-  };
-
-  const focusInput = () => {
-    inputRef.current?.focus();
-  };
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setVisibleLines((prev) => {
-        if (prev >= CODE_LINES.length) {
-          clearInterval(timer);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 200);
-    return () => clearInterval(timer);
-  }, []);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   return (
     <section
@@ -192,10 +95,12 @@ export default function Hero() {
             >
               Get in Touch
             </a>
+
           </div>
         </div>
 
-        {/* Right — Terminal Mockup */}
+
+        {/* Right — Blog Website Preview */}
         <div
           className="animate-fade-in-up"
           style={{ animationDelay: "0.3s", opacity: 0 }}
@@ -208,18 +113,36 @@ export default function Hero() {
               overflow: "hidden",
             }}
           >
-            {/* Terminal Title Bar */}
+            {/* Browser Title Bar */}
             <div
-              className="flex items-center gap-2 border-b border-[var(--hairline)]"
+              className="flex items-center justify-between gap-2 border-b border-[var(--hairline)]"
               style={{ padding: "var(--sp-sm) var(--sp-lg)" }}
             >
-              <div className="flex gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#5a504a]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#5a504a]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#5a504a]" />
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="flex gap-1.5 shrink-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#5a504a]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#5a504a]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#5a504a]" />
+                </div>
+                <span
+                  className="text-[var(--mute)] ml-2 truncate"
+                  style={{
+                    fontFamily:
+                      "var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace",
+                    fontSize: "12px",
+                    lineHeight: "16px",
+                  }}
+                >
+                  soum-blog.vercel.app
+                </span>
               </div>
-              <span
-                className="text-[var(--mute)] ml-2"
+
+              <a
+                href={BLOG_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open blog in new tab"
+                className="inline-flex items-center gap-1 text-[var(--mute)] hover:text-[var(--ink)] transition-colors shrink-0 no-underline"
                 style={{
                   fontFamily:
                     "var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace",
@@ -227,80 +150,44 @@ export default function Hero() {
                   lineHeight: "16px",
                 }}
               >
-                ~/sagar JS IDE
-              </span>
+                <span>Open</span>
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M14 5h5m0 0v5m0-5L10 14M5 10v9a1 1 0 001 1h9"
+                  />
+                </svg>
+              </a>
             </div>
 
-            {/* Terminal Body */}
-            <div
-              ref={containerRef}
-              onClick={focusInput}
-              className="cursor-text"
-              style={{
-                padding: "var(--sp-lg)",
-                fontFamily:
-                  "var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace",
-                fontSize: "13px",
-                lineHeight: "22px",
-                height: "280px",
-                overflowY: "auto",
-              }}
-            >
-              {CODE_LINES.map((line, i) => (
+            {/* Preview Frame */}
+            <div className="relative w-full" style={{ height: "360px" }}>
+              {!isLoaded && (
                 <div
-                  key={i}
-                  className="transition-opacity duration-300"
+                  className="absolute inset-0 flex items-center justify-center text-[var(--mute)]"
                   style={{
-                    color: line.color,
-                    opacity: i < visibleLines ? 1 : 0,
-                    transform:
-                      i < visibleLines
-                        ? "translateY(0)"
-                        : "translateY(4px)",
-                    transition: "opacity 0.3s ease, transform 0.3s ease",
+                    fontFamily:
+                      "var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace",
+                    fontSize: "12px",
                   }}
                 >
-                  {line.text}
-                </div>
-              ))}
-              {visibleLines >= CODE_LINES.length && (
-                <div className="mt-2">
-                  {history.map((item, i) => (
-                    <div key={i} className="mb-1 whitespace-pre-wrap">
-                      {item.type === "input" && (
-                        <div>
-                          <span className="text-[var(--mute)]">❯ </span>
-                          <span className="text-[var(--ink)]">{item.text}</span>
-                        </div>
-                      )}
-                      {item.type === "output" && (
-                        <div className="text-[var(--mute)]">{item.text}</div>
-                      )}
-                      {item.type === "error" && (
-                        <div className="text-red-400">{item.text}</div>
-                      )}
-                    </div>
-                  ))}
-
-                  <div className="flex items-center">
-                    <span className="text-[var(--mute)]">❯ </span>
-                    <input
-                      ref={inputRef}
-                      type="text"
-                      value={inputValue}
-                      onChange={(e) => setInputValue(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      className="flex-1 bg-transparent border-none outline-none text-[var(--ink)] ml-2"
-                      style={{
-                        fontFamily: "inherit",
-                        fontSize: "inherit",
-                      }}
-                      spellCheck={false}
-                      autoComplete="off"
-                    />
-                  </div>
+                  Loading blog preview...
                 </div>
               )}
+              <iframe
+                src={BLOG_URL}
+                title="Soum Blog Preview"
+                className="w-full h-full border-0"
+                loading="lazy"
+                onLoad={() => setIsLoaded(true)}
+              />
             </div>
           </div>
         </div>
