@@ -49,7 +49,7 @@ function ProgressRing({
   return (
     <div className="flex flex-col items-center gap-[var(--sp-sm)]">
       <div className="relative">
-        <svg width={90} height={90} className="-rotate-90">
+        <svg viewBox="0 0 90 90" className="-rotate-90 w-[72px] h-[72px] sm:w-[90px] sm:h-[90px]">
           {/* Background ring */}
           <circle
             cx={45}
@@ -211,11 +211,10 @@ export default function LeetCodeStats() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--sp-xl)]">
             {/* Total Solved Card */}
             <div
-              className="border border-[var(--hairline)] flex flex-col items-center justify-center"
+              className="border border-[var(--hairline)] flex flex-col items-center justify-center px-4 py-8 sm:px-[var(--sp-xl)] sm:py-[var(--sp-3xl)]"
               style={{
                 background: "var(--canvas-soft)",
                 borderRadius: "var(--r-md)",
-                padding: "var(--sp-3xl) var(--sp-xl)",
               }}
             >
               <span
@@ -284,14 +283,13 @@ export default function LeetCodeStats() {
 
             {/* Difficulty Breakdown */}
             <div
-              className="border border-[var(--hairline)] flex items-center justify-center"
+              className="border border-[var(--hairline)] flex items-center justify-center px-4 py-8 sm:px-[var(--sp-xl)] sm:py-[var(--sp-3xl)]"
               style={{
                 background: "var(--canvas-soft)",
                 borderRadius: "var(--r-md)",
-                padding: "var(--sp-3xl) var(--sp-xl)",
               }}
             >
-              <div className="flex items-center gap-[var(--sp-3xl)]">
+              <div className="grid grid-cols-3 gap-3 sm:gap-[var(--sp-2xl)] md:gap-[var(--sp-3xl)] w-full justify-items-center">
                 {DIFFICULTY_CONFIG.map((diff) => {
                   const solved =
                     acStats.find((s) => s.difficulty === diff.key)?.count || 0;

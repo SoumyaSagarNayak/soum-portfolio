@@ -82,11 +82,11 @@ export default function Achievements() {
           {ACHIEVEMENTS.map((achievement, i) => (
             <div
               key={i}
-              className="border-b border-[var(--hairline)] flex items-start gap-[var(--sp-lg)]"
+              className="border-b border-[var(--hairline)] grid grid-cols-[96px_1fr] items-start gap-[var(--sp-md)] sm:gap-[var(--sp-lg)]"
               style={{ padding: "var(--sp-lg) 0" }}
             >
               <span
-                className="text-[var(--mute)] shrink-0 mt-0.5"
+                className="text-[var(--mute)] inline-flex items-center justify-center w-[96px] mt-0.5"
                 style={{
                   fontFamily: "var(--font-dm-mono), ui-monospace, monospace",
                   fontSize: "12px",
